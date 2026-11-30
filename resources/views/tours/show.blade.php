@@ -9,8 +9,12 @@
             <h1 class="h2 fw-bold mb-0">{{ $tour->title }}</h1>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('bookings.create', ['tour_id' => $tour->id]) }}" class="btn btn-accent">Забронювати тур</a>
-            <a href="{{ route('tours.edit', $tour) }}" class="btn btn-outline-warning">Редагувати</a>
+            @if (auth()->guest() || auth()->user()->can('create', \App\Models\Booking::class))
+                <a href="{{ route('bookings.create', ['tour_id' => $tour->id]) }}" class="btn btn-accent">Забронювати</a>
+            @endif
+            @can('update', $tour)
+                <a href="{{ route('tours.edit', $tour) }}" class="btn btn-outline-warning">Редагувати</a>
+            @endcan
             <a href="{{ route('tours.index') }}" class="btn btn-outline-secondary">Назад до списку</a>
         </div>
     </div>

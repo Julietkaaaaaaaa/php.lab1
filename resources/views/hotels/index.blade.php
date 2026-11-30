@@ -8,7 +8,9 @@
             <h1 class="h2 fw-bold mb-1">Готелі</h1>
             <p class="text-secondary mb-0">База партнерських готелів та доплати за проживання</p>
         </div>
-        <a href="{{ route('hotels.create') }}" class="btn btn-accent px-4">+ Додати готель</a>
+        @can('create', \App\Models\Hotel::class)
+            <a href="{{ route('hotels.create') }}" class="btn btn-accent px-4">+ Додати готель</a>
+        @endcan
     </div>
 
     <div class="card shadow-lg overflow-hidden">
@@ -36,12 +38,16 @@
                             <td class="text-info fw-semibold">+{{ number_format((float) $hotel->surcharge, 2, '.', ' ') }} ₴</td>
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('hotels.show', $hotel->id) }}" class="btn btn-sm btn-outline-info">Перегляд</a>
-                                <a href="{{ route('hotels.edit', $hotel->id) }}" class="btn btn-sm btn-outline-warning">Редаг.</a>
-                                <form action="{{ route('hotels.destroy', $hotel->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Видалити цей готель?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
-                                </form>
+                                @can('update', $hotel)
+                                    <a href="{{ route('hotels.edit', $hotel->id) }}" class="btn btn-sm btn-outline-warning">Редаг.</a>
+                                @endcan
+                                @can('delete', $hotel)
+                                    <form action="{{ route('hotels.destroy', $hotel->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Видалити цей готель?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

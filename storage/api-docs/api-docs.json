@@ -1,0 +1,1056 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Turahentsiya REST API",
+        "description": "Документація захищеного REST API інформаційної системи турагенції (Лабораторна робота №8)",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000/api/v1",
+            "description": "Локальний сервер розробки"
+        }
+    ],
+    "paths": {
+        "/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Реєстрація нового клієнта та випуск Bearer-токена",
+                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "first_name",
+                                    "last_name",
+                                    "phone",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Іван"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Петренко"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+380991112233"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "client@travel.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Клієнта зареєстровано (повертає user та token)"
+                    },
+                    "422": {
+                        "description": "Помилка валідації вхідних даних"
+                    }
+                }
+            }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Автентифікація користувача та отримання Bearer-токена",
+                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "admin@travel.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішний вхід (повертає об'єкт user та token)"
+                    },
+                    "422": {
+                        "description": "Невірні облікові дані"
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Вихід із системи (відкликання поточного Bearer-токена)",
+                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "responses": {
+                    "200": {
+                        "description": "Вихід виконано успішно"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/bookings": {
+            "get": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Отримати список бронювань (клієнт бачить лише свої, менеджер/адмін — усі)",
+                "operationId": "bb2415e521a456fb2a8fb651908f5a74",
+                "responses": {
+                    "200": {
+                        "description": "Список бронювань"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Створити бронювання туру (лише client)",
+                "operationId": "faa6d1ea433167536747148863c2ac46",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "tour_id",
+                                    "hotel_id",
+                                    "tourist_count",
+                                    "payment_type"
+                                ],
+                                "properties": {
+                                    "tour_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "hotel_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "promo_code": {
+                                        "type": "string",
+                                        "example": "SUMMER10",
+                                        "nullable": true
+                                    },
+                                    "tourist_count": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "payment_type": {
+                                        "type": "string",
+                                        "example": "card",
+                                        "enum": [
+                                            "card",
+                                            "cash"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Бронювання створено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено (створювати бронювання може лише client)"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/bookings/{booking}": {
+            "get": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Переглянути деталі бронювання",
+                "operationId": "3707c025d9cad457c0102304039f03db",
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "description": "ID бронювання",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Деталі бронювання"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено переглядати чуже бронювання"
+                    },
+                    "404": {
+                        "description": "Бронювання не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Оновити бронювання (заборонено після статусу paid)",
+                "operationId": "b36446472017fb3e8148320423144043",
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "description": "ID бронювання",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "tourist_count": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "payment_type": {
+                                        "type": "string",
+                                        "example": "cash",
+                                        "enum": [
+                                            "card",
+                                            "cash"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Бронювання оновлено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено змінювати чуже або оплачене бронювання"
+                    },
+                    "404": {
+                        "description": "Бронювання не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Видалити бронювання (власник або admin)",
+                "operationId": "0d430784ba6e2b35e7f13f7132b10f6f",
+                "parameters": [
+                    {
+                        "name": "booking",
+                        "in": "path",
+                        "description": "ID бронювання",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Бронювання видалено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено видаляти чуже бронювання"
+                    },
+                    "404": {
+                        "description": "Бронювання не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/hotels": {
+            "get": {
+                "tags": [
+                    "Hotels"
+                ],
+                "summary": "Отримати список готелів (admin та manager)",
+                "operationId": "3744210caca39cbcf3f3d65d267423eb",
+                "responses": {
+                    "200": {
+                        "description": "Список готелів"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено для ролі client"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Hotels"
+                ],
+                "summary": "Додати новий готель (лише admin)",
+                "operationId": "f3a202f5e999548b64b56a3f821f539c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "stars",
+                                    "city",
+                                    "address"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Grand Resort Spa"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Перша берегова лінія"
+                                    },
+                                    "stars": {
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Барселона"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Passeig Marítim, 14"
+                                    },
+                                    "surcharge": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 3500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Готель додано"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено політикою доступу"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/hotels/{hotel}": {
+            "get": {
+                "tags": [
+                    "Hotels"
+                ],
+                "summary": "Переглянути деталі готелю (admin та manager)",
+                "operationId": "ac51e1efc398a6b283a5f64de4577d0a",
+                "parameters": [
+                    {
+                        "name": "hotel",
+                        "in": "path",
+                        "description": "ID готелю",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Деталі готелю"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    },
+                    "404": {
+                        "description": "Готель не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Hotels"
+                ],
+                "summary": "Оновити готель (лише admin)",
+                "operationId": "d529146e00ea21d6929968a1d216cf5a",
+                "parameters": [
+                    {
+                        "name": "hotel",
+                        "in": "path",
+                        "description": "ID готелю",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Grand Resort & Spa 5*"
+                                    },
+                                    "surcharge": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 4000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Готель оновлено"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    },
+                    "404": {
+                        "description": "Готель не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Hotels"
+                ],
+                "summary": "Видалити готель (лише admin)",
+                "operationId": "82dcea8219f9d16291341fe12242f845",
+                "parameters": [
+                    {
+                        "name": "hotel",
+                        "in": "path",
+                        "description": "ID готелю",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Готель видалено"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    },
+                    "404": {
+                        "description": "Готель не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/promo-codes": {
+            "get": {
+                "tags": [
+                    "PromoCodes"
+                ],
+                "summary": "Отримати список промокодів (лише admin)",
+                "operationId": "b8c719478d5e032d83fc18c13857bfb7",
+                "responses": {
+                    "200": {
+                        "description": "Список промокодів"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "PromoCodes"
+                ],
+                "summary": "Створити промокод (лише admin)",
+                "operationId": "cddfc31aa82f7a907413b57fcc847bec",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code",
+                                    "discount_percent",
+                                    "valid_until"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "example": "WINTER15"
+                                    },
+                                    "discount_percent": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 15
+                                    },
+                                    "valid_until": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-31"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Промокод створено"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/promo-codes/{promoCode}": {
+            "get": {
+                "tags": [
+                    "PromoCodes"
+                ],
+                "summary": "Переглянути промокод (лише admin)",
+                "operationId": "3bf37285dadf375fb1c35c0d54b54bda",
+                "parameters": [
+                    {
+                        "name": "promoCode",
+                        "in": "path",
+                        "description": "ID промокоду",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Дані промокоду"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "PromoCodes"
+                ],
+                "summary": "Оновити промокод (лише admin)",
+                "operationId": "f857334d79924a8b304aa768f5bd3e0c",
+                "parameters": [
+                    {
+                        "name": "promoCode",
+                        "in": "path",
+                        "description": "ID промокоду",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "discount_percent": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 20
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Промокод оновлено"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "PromoCodes"
+                ],
+                "summary": "Видалити промокод (лише admin)",
+                "operationId": "b158c0715677957aa58cc651b77c47c8",
+                "parameters": [
+                    {
+                        "name": "promoCode",
+                        "in": "path",
+                        "description": "ID промокоду",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Промокод видалено"
+                    },
+                    "403": {
+                        "description": "Заборонено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/tours": {
+            "get": {
+                "tags": [
+                    "Tours"
+                ],
+                "summary": "Отримати список турів із пагінацією та фільтрацією",
+                "operationId": "54b663b082d3a6799839067b37fd9e0b",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "description": "Фільтр за країною",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "max_price",
+                        "in": "query",
+                        "description": "Максимальна ціна",
+                        "required": false,
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішне отримання списку турів"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Tours"
+                ],
+                "summary": "Створити новий тур (лише admin)",
+                "operationId": "365112b36563b298413aafdc630a6ade",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "title",
+                                    "destination_country",
+                                    "start_date",
+                                    "duration_days",
+                                    "base_price"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Сонячна Іспанія"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Відпочинок на узбережжі Коста-Брава"
+                                    },
+                                    "destination_country": {
+                                        "type": "string",
+                                        "example": "Іспанія"
+                                    },
+                                    "start_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-07-15"
+                                    },
+                                    "duration_days": {
+                                        "type": "integer",
+                                        "example": 7
+                                    },
+                                    "base_price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 24500
+                                    },
+                                    "hotel_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Тур успішно створено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ (відсутній токен)"
+                    },
+                    "403": {
+                        "description": "Заборонено політикою доступу (потрібна роль admin)"
+                    },
+                    "422": {
+                        "description": "Помилка валідації вхідних даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/tours/{tour}": {
+            "get": {
+                "tags": [
+                    "Tours"
+                ],
+                "summary": "Отримати детальну інформацію про тур",
+                "operationId": "bfdcbad5fefbeebfe792a902798eede6",
+                "parameters": [
+                    {
+                        "name": "tour",
+                        "in": "path",
+                        "description": "ID туру",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Дані туру"
+                    },
+                    "404": {
+                        "description": "Тур не знайдено"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Tours"
+                ],
+                "summary": "Оновити існуючий тур (лише admin)",
+                "operationId": "6526e1bcc3dd57b45e8647bd901a5035",
+                "parameters": [
+                    {
+                        "name": "tour",
+                        "in": "path",
+                        "description": "ID туру",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Оновлена назва туру"
+                                    },
+                                    "base_price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 26000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Тур успішно оновлено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено політикою доступу"
+                    },
+                    "404": {
+                        "description": "Тур не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Tours"
+                ],
+                "summary": "Видалити тур (лише admin)",
+                "operationId": "9fa653bed877baf4fd0cfd4e6113d80d",
+                "parameters": [
+                    {
+                        "name": "tour",
+                        "in": "path",
+                        "description": "ID туру",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Тур успішно видалено"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    },
+                    "403": {
+                        "description": "Заборонено політикою доступу"
+                    },
+                    "404": {
+                        "description": "Тур не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Bookings",
+            "description": "Bookings"
+        },
+        {
+            "name": "Hotels",
+            "description": "Hotels"
+        },
+        {
+            "name": "PromoCodes",
+            "description": "PromoCodes"
+        },
+        {
+            "name": "Tours",
+            "description": "Tours"
+        }
+    ]
+}

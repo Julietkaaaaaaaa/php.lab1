@@ -28,6 +28,11 @@ class BookingController extends Controller
             'voucher',
         ])->latest('booking_date');
 
+        $user = $request->user();
+        if ($user !== null && $user->role === 'client') {
+            $query->where('client_id', $user->client?->id ?? 0);
+        }
+
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
@@ -40,18 +45,26 @@ class BookingController extends Controller
         return view('bookings.index', compact('bookings'));
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        $this->authorize('create', Booking::class);
+
         $tourId = $request->query('tour_id');
-        $tour = $tourId !== null
-            ? Tour::with('hotels')->findOrFail((int) $tourId)
-            : Tour::with('hotels')->first();
+        if ($tourId === null || $tourId === '') {
+            return redirect()
+                ->route('home')
+                ->with('info', 'Оберіть тур зі списку для оформлення бронювання.');
+        }
+
+        $tour = Tour::with('hotels')->findOrFail((int) $tourId);
 
         return view('bookings.create', compact('tour'));
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        $this->authorize('create', Booking::class);
+
         $validated = $request->validate([
             'client_id' => ['nullable', 'integer', 'exists:clients,id'],
             'tour_id' => ['required', 'integer', 'exists:tours,id'],
@@ -61,9 +74,13 @@ class BookingController extends Controller
             'payment_type' => ['required', 'string', 'in:card,cash'],
         ]);
 
-        $clientId = isset($validated['client_id'])
-            ? (int) $validated['client_id']
-            : (int) Client::query()->value('id');
+        if (isset($validated['client_id'])) {
+            $clientId = (int) $validated['client_id'];
+        } elseif ($request->user() !== null) {
+            $clientId = (int) $request->user()->client()->firstOrCreate([])->id;
+        } else {
+            $clientId = (int) Client::query()->value('id');
+        }
 
         if ($clientId === 0) {
             return back()
@@ -124,6 +141,8 @@ class BookingController extends Controller
             abort(404);
         }
 
+        $this->authorize('view', $booking);
+
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
@@ -137,6 +156,7 @@ class BookingController extends Controller
     public function edit(string $id): View
     {
         $booking = Booking::with('tour.hotels')->findOrFail((int) $id);
+        $this->authorize('update', $booking);
 
         return view('bookings.edit', [
             'booking' => $booking,
@@ -158,6 +178,8 @@ class BookingController extends Controller
 
             abort(404);
         }
+
+        $this->authorize('update', $booking);
 
         $validated = $request->validate([
             'tour_id' => ['required', 'integer', 'exists:tours,id'],
@@ -214,6 +236,8 @@ class BookingController extends Controller
 
             abort(404);
         }
+
+        $this->authorize('delete', $booking);
 
         $booking->delete();
 

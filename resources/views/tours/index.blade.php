@@ -8,7 +8,9 @@
             <h1 class="h2 fw-bold mb-1">Каталог турів</h1>
             <p class="text-secondary mb-0">Усі доступні напрямки та прив'язані готелі</p>
         </div>
-        <a href="{{ route('tours.create') }}" class="btn btn-accent px-4">+ Додати новий тур</a>
+        @can('create', \App\Models\Tour::class)
+            <a href="{{ route('tours.create') }}" class="btn btn-accent px-4">+ Додати новий тур</a>
+        @endcan
     </div>
 
     <div class="card shadow-lg overflow-hidden">
@@ -43,14 +45,20 @@
                             </td>
                             <td class="fw-semibold text-info">{{ number_format((float) $tour->base_price, 2, '.', ' ') }} ₴</td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('bookings.create', ['tour_id' => $tour->id]) }}" class="btn btn-sm btn-accent">Забронювати</a>
+                                @if (auth()->guest() || auth()->user()->can('create', \App\Models\Booking::class))
+                                    <a href="{{ route('bookings.create', ['tour_id' => $tour->id]) }}" class="btn btn-sm btn-accent">Забронювати</a>
+                                @endif
                                 <a href="{{ route('tours.show', $tour) }}" class="btn btn-sm btn-outline-info">Перегляд</a>
-                                <a href="{{ route('tours.edit', $tour) }}" class="btn btn-sm btn-outline-warning">Редаг.</a>
-                                <form action="{{ route('tours.destroy', $tour) }}" method="POST" class="d-inline" onsubmit="return confirm('Дійсно видалити цей тур?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
-                                </form>
+                                @can('update', $tour)
+                                    <a href="{{ route('tours.edit', $tour) }}" class="btn btn-sm btn-outline-warning">Редаг.</a>
+                                @endcan
+                                @can('delete', $tour)
+                                    <form action="{{ route('tours.destroy', $tour) }}" method="POST" class="d-inline" onsubmit="return confirm('Дійсно видалити цей тур?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

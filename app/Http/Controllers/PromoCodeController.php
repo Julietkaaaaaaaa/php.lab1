@@ -14,6 +14,7 @@ class PromoCodeController extends Controller
 {
     public function index(): View
     {
+        $this->authorize('viewAny', PromoCode::class);
         $promoCodes = PromoCode::latest('id')->paginate(10);
 
         return view('promo-codes.index', compact('promoCodes'));
@@ -21,11 +22,14 @@ class PromoCodeController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', PromoCode::class);
+
         return view('promo-codes.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', PromoCode::class);
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:30', 'unique:promo_codes,code'],
             'discount_percent' => ['required', 'numeric', 'min:0', 'max:100'],
@@ -47,11 +51,14 @@ class PromoCodeController extends Controller
 
     public function edit(PromoCode $promoCode): View
     {
+        $this->authorize('update', $promoCode);
+
         return view('promo-codes.edit', ['promo' => $promoCode]);
     }
 
     public function update(Request $request, PromoCode $promoCode): RedirectResponse
     {
+        $this->authorize('update', $promoCode);
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:30', Rule::unique('promo_codes', 'code')->ignore($promoCode->id)],
             'discount_percent' => ['required', 'numeric', 'min:0', 'max:100'],
@@ -73,6 +80,7 @@ class PromoCodeController extends Controller
 
     public function destroy(PromoCode $promoCode): RedirectResponse
     {
+        $this->authorize('delete', $promoCode);
         $promoCode->delete();
 
         return redirect()

@@ -53,15 +53,45 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('tours.*') ? 'active text-info' : '' }}" href="{{ route('tours.index') }}">Тури</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('hotels.*') ? 'active text-info' : '' }}" href="{{ route('hotels.index') }}">Готелі</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('bookings.*') ? 'active text-info' : '' }}" href="{{ route('bookings.index') }}">Бронювання</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('promo-codes.*') ? 'active text-info' : '' }}" href="{{ route('promo-codes.index') }}">Промокоди</a>
-                    </li>
+
+                    @can('viewAny', \App\Models\Hotel::class)
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('hotels.*') ? 'active text-info' : '' }}" href="{{ route('hotels.index') }}">Готелі</a>
+                        </li>
+                    @endcan
+
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('bookings.*') ? 'active text-info' : '' }}" href="{{ route('bookings.index') }}">Бронювання</a>
+                        </li>
+                    @endauth
+
+                    @can('viewAny', \App\Models\PromoCode::class)
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('promo-codes.*') ? 'active text-info' : '' }}" href="{{ route('promo-codes.index') }}">Промокоди</a>
+                        </li>
+                    @endcan
+                </ul>
+
+                <ul class="navbar-nav ms-auto">
+                    @guest
+                        <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Увійти</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Реєстрація</a></li>
+                    @endguest
+
+                    @auth
+                        <li class="nav-item">
+                            <span class="nav-link text-info">
+                                {{ Auth::user()->first_name }} {{ Auth::user()->last_name }} ({{ Auth::user()->role }})
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-link nav-link">Вийти</button>
+                            </form>
+                        </li>
+                    @endauth
                 </ul>
             </div>
         </div>

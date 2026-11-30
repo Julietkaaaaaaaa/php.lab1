@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            AdminSeeder::class,
+        ]);
         //  10 готелів та 5 промокодів
         $hotels = Hotel::factory()->count(10)->create();
         $promoCodes = PromoCode::factory()->count(5)->create();
