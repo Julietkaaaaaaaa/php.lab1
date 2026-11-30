@@ -9,7 +9,9 @@
             <h1 class="h2 fw-bold mb-0">Бронювання #{{ $booking->id }}</h1>
         </div>
         <div class="d-flex gap-2">
+        @can('update', $booking)
             <a href="{{ route('bookings.edit', $booking) }}" class="btn btn-outline-warning">Редагувати</a>
+        @endcan
             <a href="{{ route('bookings.index') }}" class="btn btn-outline-secondary">Назад до списку</a>
         </div>
     </div>

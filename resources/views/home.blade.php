@@ -41,7 +41,9 @@
                             </div>
                             <div class="d-flex gap-2">
                                 <a href="{{ route('tours.show', $tour) }}" class="btn btn-sm btn-outline-secondary">Деталі</a>
-                                <a href="{{ route('bookings.create', ['tour_id' => $tour->id]) }}" class="btn btn-sm btn-accent">Забронювати</a>
+                                @if (auth()->guest() || auth()->user()->can('create', \App\Models\Booking::class))
+                                    <a href="{{ route('bookings.create', ['tour_id' => $tour->id]) }}" class="btn btn-sm btn-accent">Забронювати</a>
+                                @endif
                             </div>
                         </div>
                     </div>

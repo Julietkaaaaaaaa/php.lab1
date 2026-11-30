@@ -8,7 +8,9 @@
             <h1 class="h2 fw-bold mb-1">Бронювання</h1>
             <p class="text-secondary mb-0">Заявки клієнтів, обрані тури, готелі та статуси оплати</p>
         </div>
-        <a href="{{ route('bookings.create') }}" class="btn btn-accent px-4">+ Нове бронювання</a>
+        @can('create', \App\Models\Booking::class)
+            <a href="{{ route('home') }}" class="btn btn-accent px-4">+ Нове бронювання</a>
+        @endcan
     </div>
 
     <div class="card shadow-lg overflow-hidden">
@@ -38,12 +40,16 @@
                             <td><span class="badge badge-neon">{{ $booking->status }}</span></td>
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('bookings.show', $booking) }}" class="btn btn-sm btn-outline-info">Перегляд</a>
-                                <a href="{{ route('bookings.edit', $booking) }}" class="btn btn-sm btn-outline-warning">Редаг.</a>
-                                <form action="{{ route('bookings.destroy', $booking) }}" method="POST" class="d-inline" onsubmit="return confirm('Видалити бронювання?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
-                                </form>
+                                @can('update', $booking)
+                                    <a href="{{ route('bookings.edit', $booking) }}" class="btn btn-sm btn-outline-warning">Редаг.</a>
+                                @endcan
+                                @can('delete', $booking)
+                                    <form action="{{ route('bookings.destroy', $booking) }}" method="POST" class="d-inline" onsubmit="return confirm('Видалити бронювання?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

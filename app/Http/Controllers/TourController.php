@@ -39,6 +39,7 @@ class TourController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Tour::class);
         $hotels = Hotel::orderBy('name')->get();
 
         return view('tours.create', compact('hotels'));
@@ -46,6 +47,7 @@ class TourController extends Controller
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        $this->authorize('create', Tour::class);
         $validated = $request->validate([
             'title' => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -112,7 +114,7 @@ class TourController extends Controller
     {
         $tour = Tour::with('hotels')->findOrFail((int) $id);
         $hotels = Hotel::orderBy('name')->get();
-
+        $this->authorize('update', $tour);
         return view('tours.edit', compact('tour', 'hotels'));
     }
 
@@ -130,6 +132,7 @@ class TourController extends Controller
 
             abort(404);
         }
+        $this->authorize('update', $tour);
 
         $validated = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
@@ -178,7 +181,7 @@ class TourController extends Controller
 
             abort(404);
         }
-
+        $this->authorize('delete', $tour);
         $tour->delete();
 
         if ($request->expectsJson()) {

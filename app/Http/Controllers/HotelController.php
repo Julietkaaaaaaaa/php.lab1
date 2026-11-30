@@ -15,6 +15,7 @@ class HotelController extends Controller
 {
     public function index(Request $request): View|JsonResponse
     {
+        $this->authorize('viewAny', Hotel::class);
         $tourId = $request->query('tour_id');
 
         if ($tourId !== null) {
@@ -57,11 +58,13 @@ class HotelController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Hotel::class);
         return view('hotels.create');
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        $this->authorize('create', Hotel::class);
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -90,6 +93,7 @@ class HotelController extends Controller
 
     public function show(Request $request, string $id): View|JsonResponse
     {
+        
         $hotel = Hotel::with('tours')->find((int) $id);
 
         if ($hotel === null) {
@@ -102,7 +106,7 @@ class HotelController extends Controller
 
             abort(404);
         }
-
+        $this->authorize('view', $hotel);
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
@@ -116,7 +120,7 @@ class HotelController extends Controller
     public function edit(string $id): View
     {
         $hotel = Hotel::findOrFail((int) $id);
-
+        $this->authorize('update', $hotel);
         return view('hotels.edit', compact('hotel'));
     }
 
@@ -134,7 +138,7 @@ class HotelController extends Controller
 
             abort(404);
         }
-
+         $this->authorize('update', $hotel);
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -175,7 +179,7 @@ class HotelController extends Controller
 
             abort(404);
         }
-
+        $this->authorize('delete', $hotel);
         $hotel->delete();
 
         if ($request->expectsJson()) {
