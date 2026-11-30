@@ -115,6 +115,7 @@ class TourController extends Controller
         $tour = Tour::with('hotels')->findOrFail((int) $id);
         $hotels = Hotel::orderBy('name')->get();
         $this->authorize('update', $tour);
+
         return view('tours.edit', compact('tour', 'hotels'));
     }
 

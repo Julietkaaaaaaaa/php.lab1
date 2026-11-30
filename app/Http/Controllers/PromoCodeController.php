@@ -23,6 +23,7 @@ class PromoCodeController extends Controller
     public function create(): View
     {
         $this->authorize('create', PromoCode::class);
+
         return view('promo-codes.create');
     }
 
@@ -51,6 +52,7 @@ class PromoCodeController extends Controller
     public function edit(PromoCode $promoCode): View
     {
         $this->authorize('update', $promoCode);
+
         return view('promo-codes.edit', ['promo' => $promoCode]);
     }
 

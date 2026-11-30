@@ -18,13 +18,13 @@ use OpenApi\Attributes as OA;
 class BookingApiController extends Controller
 {
     #[OA\Get(
-        path: "/bookings",
-        summary: "Отримати список бронювань (клієнт бачить лише свої, менеджер/адмін — усі)",
-        security: [["bearerAuth" => []]],
-        tags: ["Bookings"],
+        path: '/bookings',
+        summary: 'Отримати список бронювань (клієнт бачить лише свої, менеджер/адмін — усі)',
+        security: [['bearerAuth' => []]],
+        tags: ['Bookings'],
         responses: [
-            new OA\Response(response: 200, description: "Список бронювань"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
+            new OA\Response(response: 200, description: 'Список бронювань'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
         ]
     )]
     public function index(Request $request): AnonymousResourceCollection
@@ -43,28 +43,28 @@ class BookingApiController extends Controller
     }
 
     #[OA\Post(
-        path: "/bookings",
-        summary: "Створити бронювання туру (лише client)",
-        security: [["bearerAuth" => []]],
-        tags: ["Bookings"],
+        path: '/bookings',
+        summary: 'Створити бронювання туру (лише client)',
+        security: [['bearerAuth' => []]],
+        tags: ['Bookings'],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ["tour_id", "hotel_id", "tourist_count", "payment_type"],
+                required: ['tour_id', 'hotel_id', 'tourist_count', 'payment_type'],
                 properties: [
-                    new OA\Property(property: "tour_id", type: "integer", example: 1),
-                    new OA\Property(property: "hotel_id", type: "integer", example: 1),
-                    new OA\Property(property: "promo_code", type: "string", nullable: true, example: "SUMMER10"),
-                    new OA\Property(property: "tourist_count", type: "integer", example: 2),
-                    new OA\Property(property: "payment_type", type: "string", enum: ["card", "cash"], example: "card"),
+                    new OA\Property(property: 'tour_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'hotel_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'promo_code', type: 'string', nullable: true, example: 'SUMMER10'),
+                    new OA\Property(property: 'tourist_count', type: 'integer', example: 2),
+                    new OA\Property(property: 'payment_type', type: 'string', enum: ['card', 'cash'], example: 'card'),
                 ]
             )
         ),
         responses: [
-            new OA\Response(response: 201, description: "Бронювання створено"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
-            new OA\Response(response: 403, description: "Заборонено (створювати бронювання може лише client)"),
-            new OA\Response(response: 422, description: "Помилка валідації"),
+            new OA\Response(response: 201, description: 'Бронювання створено'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+            new OA\Response(response: 403, description: 'Заборонено (створювати бронювання може лише client)'),
+            new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
     public function store(Request $request): JsonResponse
@@ -111,18 +111,18 @@ class BookingApiController extends Controller
     }
 
     #[OA\Get(
-        path: "/bookings/{booking}",
-        summary: "Переглянути деталі бронювання",
-        security: [["bearerAuth" => []]],
-        tags: ["Bookings"],
+        path: '/bookings/{booking}',
+        summary: 'Переглянути деталі бронювання',
+        security: [['bearerAuth' => []]],
+        tags: ['Bookings'],
         parameters: [
-            new OA\Parameter(name: "booking", in: "path", required: true, description: "ID бронювання", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: 'booking', in: 'path', required: true, description: 'ID бронювання', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: "Деталі бронювання"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
-            new OA\Response(response: 403, description: "Заборонено переглядати чуже бронювання"),
-            new OA\Response(response: 404, description: "Бронювання не знайдено"),
+            new OA\Response(response: 200, description: 'Деталі бронювання'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+            new OA\Response(response: 403, description: 'Заборонено переглядати чуже бронювання'),
+            new OA\Response(response: 404, description: 'Бронювання не знайдено'),
         ]
     )]
     public function show(Booking $booking): BookingResource
@@ -133,27 +133,27 @@ class BookingApiController extends Controller
     }
 
     #[OA\Put(
-        path: "/bookings/{booking}",
-        summary: "Оновити бронювання (заборонено після статусу paid)",
-        security: [["bearerAuth" => []]],
-        tags: ["Bookings"],
+        path: '/bookings/{booking}',
+        summary: 'Оновити бронювання (заборонено після статусу paid)',
+        security: [['bearerAuth' => []]],
+        tags: ['Bookings'],
         parameters: [
-            new OA\Parameter(name: "booking", in: "path", required: true, description: "ID бронювання", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: 'booking', in: 'path', required: true, description: 'ID бронювання', schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
                 properties: [
-                    new OA\Property(property: "tourist_count", type: "integer", example: 3),
-                    new OA\Property(property: "payment_type", type: "string", enum: ["card", "cash"], example: "cash"),
+                    new OA\Property(property: 'tourist_count', type: 'integer', example: 3),
+                    new OA\Property(property: 'payment_type', type: 'string', enum: ['card', 'cash'], example: 'cash'),
                 ]
             )
         ),
         responses: [
-            new OA\Response(response: 200, description: "Бронювання оновлено"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
-            new OA\Response(response: 403, description: "Заборонено змінювати чуже або оплачене бронювання"),
-            new OA\Response(response: 404, description: "Бронювання не знайдено"),
+            new OA\Response(response: 200, description: 'Бронювання оновлено'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+            new OA\Response(response: 403, description: 'Заборонено змінювати чуже або оплачене бронювання'),
+            new OA\Response(response: 404, description: 'Бронювання не знайдено'),
         ]
     )]
     public function update(Request $request, Booking $booking): BookingResource
@@ -196,18 +196,18 @@ class BookingApiController extends Controller
     }
 
     #[OA\Delete(
-        path: "/bookings/{booking}",
-        summary: "Видалити бронювання (власник або admin)",
-        security: [["bearerAuth" => []]],
-        tags: ["Bookings"],
+        path: '/bookings/{booking}',
+        summary: 'Видалити бронювання (власник або admin)',
+        security: [['bearerAuth' => []]],
+        tags: ['Bookings'],
         parameters: [
-            new OA\Parameter(name: "booking", in: "path", required: true, description: "ID бронювання", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: 'booking', in: 'path', required: true, description: 'ID бронювання', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: "Бронювання видалено"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
-            new OA\Response(response: 403, description: "Заборонено видаляти чуже бронювання"),
-            new OA\Response(response: 404, description: "Бронювання не знайдено"),
+            new OA\Response(response: 200, description: 'Бронювання видалено'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+            new OA\Response(response: 403, description: 'Заборонено видаляти чуже бронювання'),
+            new OA\Response(response: 404, description: 'Бронювання не знайдено'),
         ]
     )]
     public function destroy(Booking $booking): JsonResponse

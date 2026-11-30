@@ -59,6 +59,7 @@ class HotelController extends Controller
     public function create(): View
     {
         $this->authorize('create', Hotel::class);
+
         return view('hotels.create');
     }
 
@@ -93,7 +94,7 @@ class HotelController extends Controller
 
     public function show(Request $request, string $id): View|JsonResponse
     {
-        
+
         $hotel = Hotel::with('tours')->find((int) $id);
 
         if ($hotel === null) {
@@ -121,6 +122,7 @@ class HotelController extends Controller
     {
         $hotel = Hotel::findOrFail((int) $id);
         $this->authorize('update', $hotel);
+
         return view('hotels.edit', compact('hotel'));
     }
 
@@ -138,7 +140,7 @@ class HotelController extends Controller
 
             abort(404);
         }
-         $this->authorize('update', $hotel);
+        $this->authorize('update', $hotel);
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
             'description' => ['nullable', 'string'],

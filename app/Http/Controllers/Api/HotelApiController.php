@@ -15,14 +15,14 @@ use OpenApi\Attributes as OA;
 class HotelApiController extends Controller
 {
     #[OA\Get(
-        path: "/hotels",
-        summary: "Отримати список готелів (admin та manager)",
-        security: [["bearerAuth" => []]],
-        tags: ["Hotels"],
+        path: '/hotels',
+        summary: 'Отримати список готелів (admin та manager)',
+        security: [['bearerAuth' => []]],
+        tags: ['Hotels'],
         responses: [
-            new OA\Response(response: 200, description: "Список готелів"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
-            new OA\Response(response: 403, description: "Заборонено для ролі client"),
+            new OA\Response(response: 200, description: 'Список готелів'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+            new OA\Response(response: 403, description: 'Заборонено для ролі client'),
         ]
     )]
     public function index(): AnonymousResourceCollection
@@ -33,29 +33,29 @@ class HotelApiController extends Controller
     }
 
     #[OA\Post(
-        path: "/hotels",
-        summary: "Додати новий готель (лише admin)",
-        security: [["bearerAuth" => []]],
-        tags: ["Hotels"],
+        path: '/hotels',
+        summary: 'Додати новий готель (лише admin)',
+        security: [['bearerAuth' => []]],
+        tags: ['Hotels'],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ["name", "stars", "city", "address"],
+                required: ['name', 'stars', 'city', 'address'],
                 properties: [
-                    new OA\Property(property: "name", type: "string", example: "Grand Resort Spa"),
-                    new OA\Property(property: "description", type: "string", example: "Перша берегова лінія"),
-                    new OA\Property(property: "stars", type: "integer", example: 5),
-                    new OA\Property(property: "city", type: "string", example: "Барселона"),
-                    new OA\Property(property: "address", type: "string", example: "Passeig Marítim, 14"),
-                    new OA\Property(property: "surcharge", type: "number", format: "float", example: 3500.00),
+                    new OA\Property(property: 'name', type: 'string', example: 'Grand Resort Spa'),
+                    new OA\Property(property: 'description', type: 'string', example: 'Перша берегова лінія'),
+                    new OA\Property(property: 'stars', type: 'integer', example: 5),
+                    new OA\Property(property: 'city', type: 'string', example: 'Барселона'),
+                    new OA\Property(property: 'address', type: 'string', example: 'Passeig Marítim, 14'),
+                    new OA\Property(property: 'surcharge', type: 'number', format: 'float', example: 3500.00),
                 ]
             )
         ),
         responses: [
-            new OA\Response(response: 201, description: "Готель додано"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
-            new OA\Response(response: 403, description: "Заборонено політикою доступу"),
-            new OA\Response(response: 422, description: "Помилка валідації"),
+            new OA\Response(response: 201, description: 'Готель додано'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+            new OA\Response(response: 403, description: 'Заборонено політикою доступу'),
+            new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
     public function store(Request $request): JsonResponse
@@ -82,17 +82,17 @@ class HotelApiController extends Controller
     }
 
     #[OA\Get(
-        path: "/hotels/{hotel}",
-        summary: "Переглянути деталі готелю (admin та manager)",
-        security: [["bearerAuth" => []]],
-        tags: ["Hotels"],
+        path: '/hotels/{hotel}',
+        summary: 'Переглянути деталі готелю (admin та manager)',
+        security: [['bearerAuth' => []]],
+        tags: ['Hotels'],
         parameters: [
-            new OA\Parameter(name: "hotel", in: "path", required: true, description: "ID готелю", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: 'hotel', in: 'path', required: true, description: 'ID готелю', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: "Деталі готелю"),
-            new OA\Response(response: 403, description: "Заборонено"),
-            new OA\Response(response: 404, description: "Готель не знайдено"),
+            new OA\Response(response: 200, description: 'Деталі готелю'),
+            new OA\Response(response: 403, description: 'Заборонено'),
+            new OA\Response(response: 404, description: 'Готель не знайдено'),
         ]
     )]
     public function show(Hotel $hotel): HotelResource
@@ -103,26 +103,26 @@ class HotelApiController extends Controller
     }
 
     #[OA\Put(
-        path: "/hotels/{hotel}",
-        summary: "Оновити готель (лише admin)",
-        security: [["bearerAuth" => []]],
-        tags: ["Hotels"],
+        path: '/hotels/{hotel}',
+        summary: 'Оновити готель (лише admin)',
+        security: [['bearerAuth' => []]],
+        tags: ['Hotels'],
         parameters: [
-            new OA\Parameter(name: "hotel", in: "path", required: true, description: "ID готелю", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: 'hotel', in: 'path', required: true, description: 'ID готелю', schema: new OA\Schema(type: 'integer')),
         ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
                 properties: [
-                    new OA\Property(property: "name", type: "string", example: "Grand Resort & Spa 5*"),
-                    new OA\Property(property: "surcharge", type: "number", format: "float", example: 4000.00),
+                    new OA\Property(property: 'name', type: 'string', example: 'Grand Resort & Spa 5*'),
+                    new OA\Property(property: 'surcharge', type: 'number', format: 'float', example: 4000.00),
                 ]
             )
         ),
         responses: [
-            new OA\Response(response: 200, description: "Готель оновлено"),
-            new OA\Response(response: 403, description: "Заборонено"),
-            new OA\Response(response: 404, description: "Готель не знайдено"),
+            new OA\Response(response: 200, description: 'Готель оновлено'),
+            new OA\Response(response: 403, description: 'Заборонено'),
+            new OA\Response(response: 404, description: 'Готель не знайдено'),
         ]
     )]
     public function update(Request $request, Hotel $hotel): HotelResource
@@ -144,17 +144,17 @@ class HotelApiController extends Controller
     }
 
     #[OA\Delete(
-        path: "/hotels/{hotel}",
-        summary: "Видалити готель (лише admin)",
-        security: [["bearerAuth" => []]],
-        tags: ["Hotels"],
+        path: '/hotels/{hotel}',
+        summary: 'Видалити готель (лише admin)',
+        security: [['bearerAuth' => []]],
+        tags: ['Hotels'],
         parameters: [
-            new OA\Parameter(name: "hotel", in: "path", required: true, description: "ID готелю", schema: new OA\Schema(type: "integer")),
+            new OA\Parameter(name: 'hotel', in: 'path', required: true, description: 'ID готелю', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: "Готель видалено"),
-            new OA\Response(response: 403, description: "Заборонено"),
-            new OA\Response(response: 404, description: "Готель не знайдено"),
+            new OA\Response(response: 200, description: 'Готель видалено'),
+            new OA\Response(response: 403, description: 'Заборонено'),
+            new OA\Response(response: 404, description: 'Готель не знайдено'),
         ]
     )]
     public function destroy(Hotel $hotel): JsonResponse

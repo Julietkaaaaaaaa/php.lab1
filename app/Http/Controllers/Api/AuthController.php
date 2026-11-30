@@ -16,26 +16,26 @@ use OpenApi\Attributes as OA;
 class AuthController extends Controller
 {
     #[OA\Post(
-        path: "/register",
-        summary: "Реєстрація нового клієнта та випуск Bearer-токена",
-        tags: ["Auth"],
+        path: '/register',
+        summary: 'Реєстрація нового клієнта та випуск Bearer-токена',
+        tags: ['Auth'],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ["first_name", "last_name", "phone", "email", "password", "password_confirmation"],
+                required: ['first_name', 'last_name', 'phone', 'email', 'password', 'password_confirmation'],
                 properties: [
-                    new OA\Property(property: "first_name", type: "string", example: "Іван"),
-                    new OA\Property(property: "last_name", type: "string", example: "Петренко"),
-                    new OA\Property(property: "phone", type: "string", example: "+380991112233"),
-                    new OA\Property(property: "email", type: "string", format: "email", example: "client@travel.test"),
-                    new OA\Property(property: "password", type: "string", format: "password", example: "password123"),
-                    new OA\Property(property: "password_confirmation", type: "string", format: "password", example: "password123"),
+                    new OA\Property(property: 'first_name', type: 'string', example: 'Іван'),
+                    new OA\Property(property: 'last_name', type: 'string', example: 'Петренко'),
+                    new OA\Property(property: 'phone', type: 'string', example: '+380991112233'),
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'client@travel.test'),
+                    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'password123'),
+                    new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', example: 'password123'),
                 ]
             )
         ),
         responses: [
-            new OA\Response(response: 201, description: "Клієнта зареєстровано (повертає user та token)"),
-            new OA\Response(response: 422, description: "Помилка валідації вхідних даних"),
+            new OA\Response(response: 201, description: 'Клієнта зареєстровано (повертає user та token)'),
+            new OA\Response(response: 422, description: 'Помилка валідації вхідних даних'),
         ]
     )]
     public function register(Request $request): JsonResponse
@@ -68,22 +68,22 @@ class AuthController extends Controller
     }
 
     #[OA\Post(
-        path: "/login",
-        summary: "Автентифікація користувача та отримання Bearer-токена",
-        tags: ["Auth"],
+        path: '/login',
+        summary: 'Автентифікація користувача та отримання Bearer-токена',
+        tags: ['Auth'],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ["email", "password"],
+                required: ['email', 'password'],
                 properties: [
-                    new OA\Property(property: "email", type: "string", format: "email", example: "admin@travel.test"),
-                    new OA\Property(property: "password", type: "string", format: "password", example: "password123"),
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'admin@travel.test'),
+                    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'password123'),
                 ]
             )
         ),
         responses: [
             new OA\Response(response: 200, description: "Успішний вхід (повертає об'єкт user та token)"),
-            new OA\Response(response: 422, description: "Невірні облікові дані"),
+            new OA\Response(response: 422, description: 'Невірні облікові дані'),
         ]
     )]
     public function login(Request $request): JsonResponse
@@ -110,13 +110,13 @@ class AuthController extends Controller
     }
 
     #[OA\Post(
-        path: "/logout",
-        summary: "Вихід із системи (відкликання поточного Bearer-токена)",
-        security: [["bearerAuth" => []]],
-        tags: ["Auth"],
+        path: '/logout',
+        summary: 'Вихід із системи (відкликання поточного Bearer-токена)',
+        security: [['bearerAuth' => []]],
+        tags: ['Auth'],
         responses: [
-            new OA\Response(response: 200, description: "Вихід виконано успішно"),
-            new OA\Response(response: 401, description: "Неавторизований доступ"),
+            new OA\Response(response: 200, description: 'Вихід виконано успішно'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
         ]
     )]
     public function logout(Request $request): JsonResponse

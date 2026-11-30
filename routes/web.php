@@ -30,7 +30,7 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// 3. Захищені маршрути 
+// 3. Захищені маршрути
 Route::middleware('auth')->group(function () {
     Route::resource('tours', TourController::class)->except(['index', 'show']);
     Route::resource('hotels', HotelController::class);
@@ -68,7 +68,6 @@ Route::middleware('auth')->group(function () {
 Route::resource('tours', TourController::class)
     ->only(['index', 'show'])
     ->whereNumber('tour');
-
 
 Route::post('/payments/webhook', [PaymentController::class, 'webhook'])
     ->name('payments.webhook');

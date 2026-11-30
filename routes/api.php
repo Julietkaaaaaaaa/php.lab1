@@ -1,6 +1,5 @@
 <?php
 
-
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingApiController;
 use App\Http\Controllers\Api\HotelApiController;
