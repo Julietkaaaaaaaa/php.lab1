@@ -17,13 +17,9 @@ class TourController extends Controller
     {
         $query = Tour::with('hotels');
 
-        if ($request->filled('country')) {
-            $query->where('destination_country', 'like', '%'.$request->string('country').'%');
-        }
-
-        if ($request->filled('max_price')) {
-            $query->where('base_price', '<=', (float) $request->input('max_price'));
-        }
+        $query = Tour::with('hotels')
+            ->filter($request->only(['country', 'max_price']))
+            ->latest('start_date');
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -201,5 +197,14 @@ class TourController extends Controller
         $featuredTours = Tour::with('hotels')->latest('start_date')->paginate(6);
 
         return view('home', compact('featuredTours'));
+    }
+
+    public function health(): JsonResponse
+    {
+        return response()->json([
+            'status' => 'OK',
+            'service' => 'Turahentsiya API',
+            'timestamp' => now(),
+        ]);
     }
 }

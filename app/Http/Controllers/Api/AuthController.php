@@ -125,4 +125,9 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Вихід виконано успішно.']);
     }
+
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json($request->user());
+    }
 }

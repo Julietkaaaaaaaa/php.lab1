@@ -12,11 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [TourController::class, 'home'])->name('home');
 
 // 1. Службовий маршрут перевірки стану системи (Health Check)
-Route::get('/health', fn () => response()->json([
-    'status' => 'OK',
-    'service' => 'Turahentsiya API',
-    'timestamp' => now(),
-]));
+Route::get('/health', [TourController::class, 'health'])->name('health');
 
 // 2. Маршрути автентифікації для гостей
 Route::middleware('guest')->group(function () {

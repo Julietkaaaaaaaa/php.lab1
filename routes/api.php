@@ -5,7 +5,6 @@ use App\Http\Controllers\Api\BookingApiController;
 use App\Http\Controllers\Api\HotelApiController;
 use App\Http\Controllers\Api\PromoCodeApiController;
 use App\Http\Controllers\Api\TourApiController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -17,7 +16,7 @@ Route::prefix('v1')->group(function () {
 
     // Захищені маршрути
     Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/user', fn (Request $request) => $request->user());
+        Route::get('/user', [AuthController::class, 'user']);
         Route::post('/logout', [AuthController::class, 'logout']);
 
         Route::post('/tours', [TourApiController::class, 'store']);

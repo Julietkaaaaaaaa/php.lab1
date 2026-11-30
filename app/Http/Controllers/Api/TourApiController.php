@@ -30,13 +30,9 @@ class TourApiController extends Controller
     {
         $query = Tour::with('hotels');
 
-        if ($request->filled('country')) {
-            $query->where('destination_country', 'like', '%'.$request->string('country').'%');
-        }
-
-        if ($request->filled('max_price')) {
-            $query->where('base_price', '<=', (float) $request->input('max_price'));
-        }
+        $query = Tour::with('hotels')
+            ->filter($request->only(['country', 'max_price']))
+            ->latest('start_date');
 
         return TourResource::collection($query->latest('start_date')->paginate(10));
     }

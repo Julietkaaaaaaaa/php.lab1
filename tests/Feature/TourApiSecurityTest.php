@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Jobs\SendBookingVoucherJob;
 use App\Models\Booking;
 use App\Models\Client;
 use App\Models\Hotel;
@@ -11,6 +12,7 @@ use App\Models\Tour;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -170,5 +172,33 @@ class TourApiSecurityTest extends TestCase
         $this->actingAs($intruderUser)
             ->get("/bookings/{$booking->id}/edit")
             ->assertStatus(403);
+    }
+
+    public function test_voucher_generation_dispatches_send_voucher_job(): void
+    {
+        Queue::fake();
+
+        $ownerUser = $this->createUserWithRole('client', 'queue@travel.test', '+380506666666');
+        $tour = $this->createSampleTour();
+        $hotel = $this->createSampleHotel();
+
+        $booking = Booking::create([
+            'client_id' => $ownerUser->client->id,
+            'tour_id' => $tour->id,
+            'hotel_id' => $hotel->id,
+            'booking_date' => now(),
+            'tourist_count' => 1,
+            'total_price' => 22500.00,
+            'payment_type' => 'card',
+            'status' => 'paid',
+        ]);
+
+        $this->actingAs($ownerUser)
+            ->postJson("/vouchers/{$booking->id}/generate")
+            ->assertStatus(201);
+
+        Queue::assertPushed(SendBookingVoucherJob::class, function (SendBookingVoucherJob $job) use ($booking): bool {
+            return $job->booking->id === $booking->id;
+        });
     }
 }
