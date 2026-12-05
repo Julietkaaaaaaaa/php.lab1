@@ -2,24 +2,32 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PromoCode\StorePromoCodeRequest;
+use App\Http\Requests\PromoCode\UpdatePromoCodeRequest;
 use App\Http\Resources\PromoCodeResource;
 use App\Models\PromoCode;
+use App\Services\PromoCodeService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
 
 class PromoCodeApiController extends Controller
 {
+    public function __construct(
+        private readonly PromoCodeService $promoCodeService
+    ) {}
+
     #[OA\Get(
         path: '/promo-codes',
         summary: 'Отримати список промокодів (лише admin)',
         security: [['bearerAuth' => []]],
         tags: ['PromoCodes'],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Номер сторінки', schema: new OA\Schema(type: 'integer', default: 1, example: 1)),
+        ],
         responses: [
             new OA\Response(response: 200, description: 'Список промокодів'),
             new OA\Response(response: 403, description: 'Заборонено'),
@@ -29,7 +37,7 @@ class PromoCodeApiController extends Controller
     {
         $this->authorize('viewAny', PromoCode::class);
 
-        return PromoCodeResource::collection(PromoCode::latest('id')->paginate(10));
+        return PromoCodeResource::collection($this->promoCodeService->getPaginatedList());
     }
 
     #[OA\Post(
@@ -55,23 +63,10 @@ class PromoCodeApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(StorePromoCodeRequest $request): JsonResponse
     {
         $this->authorize('create', PromoCode::class);
-
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:30', 'unique:promo_codes,code'],
-            'discount_percent' => ['required', 'numeric', 'min:0', 'max:100'],
-            'valid_until' => ['required', 'date'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $promoCode = PromoCode::create([
-            'code' => strtoupper(trim($validated['code'])),
-            'discount_percent' => (float) $validated['discount_percent'],
-            'valid_until' => $validated['valid_until'],
-            'is_active' => (bool) ($validated['is_active'] ?? true),
-        ]);
+        $promoCode = $this->promoCodeService->createPromoCode($request->validated(), true);
 
         return (new PromoCodeResource($promoCode))
             ->response()
@@ -120,24 +115,12 @@ class PromoCodeApiController extends Controller
             new OA\Response(response: 403, description: 'Заборонено'),
         ]
     )]
-    public function update(Request $request, PromoCode $promoCode): PromoCodeResource
+    public function update(UpdatePromoCodeRequest $request, PromoCode $promoCode): PromoCodeResource
     {
         $this->authorize('update', $promoCode);
+        $updatedPromo = $this->promoCodeService->updatePromoCode($promoCode, $request->validated());
 
-        $validated = $request->validate([
-            'code' => ['sometimes', 'required', 'string', 'max:30', Rule::unique('promo_codes', 'code')->ignore($promoCode->id)],
-            'discount_percent' => ['sometimes', 'required', 'numeric', 'min:0', 'max:100'],
-            'valid_until' => ['sometimes', 'required', 'date'],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
-
-        if (isset($validated['code'])) {
-            $validated['code'] = strtoupper(trim($validated['code']));
-        }
-
-        $promoCode->update($validated);
-
-        return new PromoCodeResource($promoCode);
+        return new PromoCodeResource($updatedPromo);
     }
 
     #[OA\Delete(
@@ -149,16 +132,15 @@ class PromoCodeApiController extends Controller
             new OA\Parameter(name: 'promoCode', in: 'path', required: true, description: 'ID промокоду', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: 'Промокод видалено'),
+            new OA\Response(response: 204, description: 'Промокод видалено'),
             new OA\Response(response: 403, description: 'Заборонено'),
         ]
     )]
     public function destroy(PromoCode $promoCode): JsonResponse
     {
         $this->authorize('delete', $promoCode);
+        $this->promoCodeService->deletePromoCode($promoCode);
 
-        $promoCode->delete();
-
-        return response()->json(['message' => 'Промокод успішно видалено.']);
+        return response()->json(null, 204);
     }
 }

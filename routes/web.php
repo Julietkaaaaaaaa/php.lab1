@@ -1,24 +1,18 @@
 <?php
 
-use App\Http\Controllers\BookingController;
-use App\Http\Controllers\HotelController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PromoCodeController;
-use App\Http\Controllers\TourController;
-use App\Http\Controllers\VoucherController;
-use App\Http\Controllers\WebAuthController;
+use App\Http\Controllers\HealthCheckController;
+use App\Http\Controllers\Web\BookingController;
+use App\Http\Controllers\Web\HotelController;
+use App\Http\Controllers\Web\PaymentController;
+use App\Http\Controllers\Web\PromoCodeController;
+use App\Http\Controllers\Web\TourController;
+use App\Http\Controllers\Web\VoucherController;
+use App\Http\Controllers\Web\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [TourController::class, 'home'])->name('home');
+Route::get('/health', HealthCheckController::class)->name('health');
 
-// 1. Службовий маршрут перевірки стану системи (Health Check)
-Route::get('/health', fn () => response()->json([
-    'status' => 'OK',
-    'service' => 'Turahentsiya API',
-    'timestamp' => now(),
-]));
-
-// 2. Маршрути автентифікації для гостей
 Route::middleware('guest')->group(function () {
     Route::get('/login', [WebAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [WebAuthController::class, 'login']);
@@ -30,14 +24,12 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// 3. Захищені маршрути
 Route::middleware('auth')->group(function () {
     Route::resource('tours', TourController::class)->except(['index', 'show']);
     Route::resource('hotels', HotelController::class);
     Route::resource('bookings', BookingController::class);
     Route::resource('promo-codes', PromoCodeController::class)->except(['show']);
 
-    // Додаткові маршрути бронювань
     Route::prefix('bookings')->name('bookings.')->group(function () {
         Route::post('/{booking}/cancel', [BookingController::class, 'cancel'])
             ->whereNumber('booking')
@@ -51,7 +43,6 @@ Route::middleware('auth')->group(function () {
             ->name('confirm');
     });
 
-    // Оплати та ваучери
     Route::post('/payments/{bookingId}/process', [PaymentController::class, 'process'])
         ->whereNumber('bookingId')
         ->name('payments.process');
@@ -64,7 +55,6 @@ Route::middleware('auth')->group(function () {
         ->name('vouchers.download');
 });
 
-// 4. Публічні маршрути перегляду турів (доступні гостям)
 Route::resource('tours', TourController::class)
     ->only(['index', 'show'])
     ->whereNumber('tour');

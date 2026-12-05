@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Booking\StoreBookingRequest;
+use App\Http\Requests\Booking\UpdateBookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
-use App\Models\Hotel;
-use App\Models\PromoCode;
-use App\Models\Tour;
+use App\Services\BookingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,11 +17,18 @@ use OpenApi\Attributes as OA;
 
 class BookingApiController extends Controller
 {
+    public function __construct(
+        private readonly BookingService $bookingService
+    ) {}
+
     #[OA\Get(
         path: '/bookings',
         summary: 'Отримати список бронювань (клієнт бачить лише свої, менеджер/адмін — усі)',
         security: [['bearerAuth' => []]],
         tags: ['Bookings'],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Номер сторінки', schema: new OA\Schema(type: 'integer', default: 1, example: 1)),
+        ],
         responses: [
             new OA\Response(response: 200, description: 'Список бронювань'),
             new OA\Response(response: 401, description: 'Неавторизований доступ'),
@@ -31,15 +38,7 @@ class BookingApiController extends Controller
     {
         $this->authorize('viewAny', Booking::class);
 
-        $query = Booking::with(['client.user', 'tour', 'hotel', 'promoCode', 'manager.user'])
-            ->latest('booking_date');
-
-        $user = $request->user();
-        if ($user->role === 'client') {
-            $query->where('client_id', $user->client?->id ?? 0);
-        }
-
-        return BookingResource::collection($query->paginate(10));
+        return BookingResource::collection($this->bookingService->getPaginatedList($request->user()));
     }
 
     #[OA\Post(
@@ -67,45 +66,12 @@ class BookingApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(StoreBookingRequest $request): JsonResponse
     {
         $this->authorize('create', Booking::class);
+        $booking = $this->bookingService->createBooking($request->validated(), $request->user());
 
-        $validated = $request->validate([
-            'tour_id' => ['required', 'integer', 'exists:tours,id'],
-            'hotel_id' => ['required', 'integer', 'exists:hotels,id'],
-            'promo_code' => ['nullable', 'string', 'max:30'],
-            'tourist_count' => ['required', 'integer', 'min:1', 'max:20'],
-            'payment_type' => ['required', 'string', 'in:card,cash'],
-        ]);
-
-        $clientId = $request->user()->client()->firstOrCreate([])->id;
-        $tour = Tour::findOrFail((int) $validated['tour_id']);
-        $hotel = Hotel::findOrFail((int) $validated['hotel_id']);
-
-        [$discountPercent, $promoId] = $this->resolvePromoCode($validated['promo_code'] ?? null);
-
-        $totalPrice = $this->computeTotalPrice(
-            (float) $tour->base_price,
-            (float) $hotel->surcharge,
-            (int) $validated['tourist_count'],
-            $discountPercent
-        );
-
-        $booking = Booking::create([
-            'client_id' => $clientId,
-            'tour_id' => $tour->id,
-            'hotel_id' => $hotel->id,
-            'promo_code_id' => $promoId,
-            'manager_id' => null,
-            'booking_date' => now(),
-            'tourist_count' => (int) $validated['tourist_count'],
-            'total_price' => $totalPrice,
-            'payment_type' => $validated['payment_type'],
-            'status' => 'pending',
-        ]);
-
-        return (new BookingResource($booking->load(['client.user', 'tour', 'hotel', 'promoCode'])))
+        return (new BookingResource($booking))
             ->response()
             ->setStatusCode(201);
     }
@@ -156,43 +122,12 @@ class BookingApiController extends Controller
             new OA\Response(response: 404, description: 'Бронювання не знайдено'),
         ]
     )]
-    public function update(Request $request, Booking $booking): BookingResource
+    public function update(UpdateBookingRequest $request, Booking $booking): BookingResource
     {
         $this->authorize('update', $booking);
+        $updatedBooking = $this->bookingService->updateBooking($booking, $request->validated());
 
-        $validated = $request->validate([
-            'tour_id' => ['sometimes', 'required', 'integer', 'exists:tours,id'],
-            'hotel_id' => ['sometimes', 'required', 'integer', 'exists:hotels,id'],
-            'promo_code' => ['nullable', 'string', 'max:30'],
-            'tourist_count' => ['sometimes', 'required', 'integer', 'min:1', 'max:20'],
-            'payment_type' => ['sometimes', 'required', 'string', 'in:card,cash'],
-        ]);
-
-        $tour = Tour::findOrFail((int) ($validated['tour_id'] ?? $booking->tour_id));
-        $hotel = Hotel::findOrFail((int) ($validated['hotel_id'] ?? $booking->hotel_id));
-        $touristCount = (int) ($validated['tourist_count'] ?? $booking->tourist_count);
-
-        [$discountPercent, $promoId] = array_key_exists('promo_code', $validated)
-            ? $this->resolvePromoCode($validated['promo_code'])
-            : [(float) ($booking->promoCode?->discount_percent ?? 0.0), $booking->promo_code_id];
-
-        $totalPrice = $this->computeTotalPrice(
-            (float) $tour->base_price,
-            (float) $hotel->surcharge,
-            $touristCount,
-            $discountPercent
-        );
-
-        $booking->update([
-            'tour_id' => $tour->id,
-            'hotel_id' => $hotel->id,
-            'promo_code_id' => $promoId,
-            'tourist_count' => $touristCount,
-            'total_price' => $totalPrice,
-            'payment_type' => $validated['payment_type'] ?? $booking->payment_type,
-        ]);
-
-        return new BookingResource($booking->load(['client.user', 'tour', 'hotel', 'promoCode', 'manager.user']));
+        return new BookingResource($updatedBooking);
     }
 
     #[OA\Delete(
@@ -204,7 +139,7 @@ class BookingApiController extends Controller
             new OA\Parameter(name: 'booking', in: 'path', required: true, description: 'ID бронювання', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: 'Бронювання видалено'),
+            new OA\Response(response: 204, description: 'Бронювання видалено'),
             new OA\Response(response: 401, description: 'Неавторизований доступ'),
             new OA\Response(response: 403, description: 'Заборонено видаляти чуже бронювання'),
             new OA\Response(response: 404, description: 'Бронювання не знайдено'),
@@ -213,41 +148,8 @@ class BookingApiController extends Controller
     public function destroy(Booking $booking): JsonResponse
     {
         $this->authorize('delete', $booking);
+        $this->bookingService->deleteBooking($booking);
 
-        $booking->delete();
-
-        return response()->json(['message' => 'Бронювання успішно видалено.']);
-    }
-
-    /**
-     * @return array{0: float, 1: int|null}
-     */
-    private function resolvePromoCode(?string $code): array
-    {
-        if (empty($code)) {
-            return [0.0, null];
-        }
-
-        $promo = PromoCode::where('code', strtoupper(trim($code)))
-            ->where('is_active', true)
-            ->whereDate('valid_until', '>=', now())
-            ->first();
-
-        if ($promo === null) {
-            return [0.0, null];
-        }
-
-        return [(float) $promo->discount_percent, (int) $promo->id];
-    }
-
-    private function computeTotalPrice(
-        float $basePrice,
-        float $surcharge,
-        int $tourists,
-        float $discountPercent = 0.0
-    ): float {
-        $subtotal = ($basePrice + $surcharge) * $tourists;
-
-        return round($subtotal * (1 - $discountPercent / 100), 2);
+        return response()->json(null, 204);
     }
 }

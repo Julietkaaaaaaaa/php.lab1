@@ -42,7 +42,7 @@ class TourApiSecurityTest extends TestCase
             'title' => 'Тестовий тур до Італії',
             'description' => 'Опис тестового туру',
             'destination_country' => 'Італія',
-            'start_date' => '2026-08-10',
+            'start_date' => now()->addDays(10)->format('Y-m-d'),
             'duration_days' => 7,
             'base_price' => 20000.00,
         ]);
@@ -65,7 +65,7 @@ class TourApiSecurityTest extends TestCase
         $response = $this->postJson('/api/v1/tours', [
             'title' => 'Неавторизований тур',
             'destination_country' => 'Іспанія',
-            'start_date' => '2026-09-01',
+            'start_date' => now()->addDays(15)->format('Y-m-d'),
             'duration_days' => 5,
             'base_price' => 15000,
         ]);
@@ -96,7 +96,7 @@ class TourApiSecurityTest extends TestCase
             'title' => 'Сонячна Греція',
             'description' => 'Відпочинок біля моря',
             'destination_country' => 'Греція',
-            'start_date' => '2026-07-20',
+            'start_date' => now()->addMonth()->format('Y-m-d'),
             'duration_days' => 8,
             'base_price' => 23500,
             'hotel_ids' => [$hotel->id],
