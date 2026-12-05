@@ -2,23 +2,32 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Hotel\StoreHotelRequest;
+use App\Http\Requests\Hotel\UpdateHotelRequest;
 use App\Http\Resources\HotelResource;
 use App\Models\Hotel;
+use App\Services\HotelService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use OpenApi\Attributes as OA;
 
 class HotelApiController extends Controller
 {
+    public function __construct(
+        private readonly HotelService $hotelService
+    ) {}
+
     #[OA\Get(
         path: '/hotels',
         summary: 'Отримати список готелів (admin та manager)',
         security: [['bearerAuth' => []]],
         tags: ['Hotels'],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Номер сторінки', schema: new OA\Schema(type: 'integer', default: 1, example: 1)),
+        ],
         responses: [
             new OA\Response(response: 200, description: 'Список готелів'),
             new OA\Response(response: 401, description: 'Неавторизований доступ'),
@@ -29,7 +38,7 @@ class HotelApiController extends Controller
     {
         $this->authorize('viewAny', Hotel::class);
 
-        return HotelResource::collection(Hotel::orderBy('stars', 'desc')->paginate(10));
+        return HotelResource::collection($this->hotelService->getPaginatedList());
     }
 
     #[OA\Post(
@@ -58,23 +67,10 @@ class HotelApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(StoreHotelRequest $request): JsonResponse
     {
         $this->authorize('create', Hotel::class);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'stars' => ['required', 'integer', 'min:1', 'max:5'],
-            'city' => ['required', 'string', 'min:2', 'max:100'],
-            'address' => ['required', 'string', 'min:3', 'max:255'],
-            'surcharge' => ['nullable', 'numeric', 'min:0'],
-        ]);
-
-        $hotel = Hotel::create([
-            ...$validated,
-            'surcharge' => $validated['surcharge'] ?? 0,
-        ]);
+        $hotel = $this->hotelService->createHotel($request->validated());
 
         return (new HotelResource($hotel))
             ->response()
@@ -125,22 +121,12 @@ class HotelApiController extends Controller
             new OA\Response(response: 404, description: 'Готель не знайдено'),
         ]
     )]
-    public function update(Request $request, Hotel $hotel): HotelResource
+    public function update(UpdateHotelRequest $request, Hotel $hotel): HotelResource
     {
         $this->authorize('update', $hotel);
+        $updatedHotel = $this->hotelService->updateHotel($hotel, $request->validated());
 
-        $validated = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'min:2', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'stars' => ['sometimes', 'required', 'integer', 'min:1', 'max:5'],
-            'city' => ['sometimes', 'required', 'string', 'min:2', 'max:100'],
-            'address' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
-            'surcharge' => ['nullable', 'numeric', 'min:0'],
-        ]);
-
-        $hotel->update($validated);
-
-        return new HotelResource($hotel);
+        return new HotelResource($updatedHotel);
     }
 
     #[OA\Delete(
@@ -152,7 +138,7 @@ class HotelApiController extends Controller
             new OA\Parameter(name: 'hotel', in: 'path', required: true, description: 'ID готелю', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: 'Готель видалено'),
+            new OA\Response(response: 204, description: 'Готель видалено'),
             new OA\Response(response: 403, description: 'Заборонено'),
             new OA\Response(response: 404, description: 'Готель не знайдено'),
         ]
@@ -160,9 +146,8 @@ class HotelApiController extends Controller
     public function destroy(Hotel $hotel): JsonResponse
     {
         $this->authorize('delete', $hotel);
+        $this->hotelService->deleteHotel($hotel);
 
-        $hotel->delete();
-
-        return response()->json(['message' => 'Готель успішно видалено.']);
+        return response()->json(null, 204);
     }
 }

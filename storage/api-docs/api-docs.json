@@ -1,8 +1,8 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Turahentsiya REST API",
-        "description": "Документація захищеного REST API інформаційної системи турагенції (Лабораторна робота №8)",
+        "title": "Турагенція REST API",
+        "description": "Документація захищеного REST API інформаційної системи «Турагенція»",
         "version": "1.0.0"
     },
     "servers": [
@@ -18,7 +18,7 @@
                     "Auth"
                 ],
                 "summary": "Реєстрація нового клієнта та випуск Bearer-токена",
-                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "operationId": "e6d1fcf1feab4f92eacb72353c6dfbcd",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -82,7 +82,7 @@
                     "Auth"
                 ],
                 "summary": "Автентифікація користувача та отримання Bearer-токена",
-                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "operationId": "72bf786ad8ff53c7391309c836350a8d",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -119,13 +119,35 @@
                 }
             }
         },
+        "/user": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Отримати профіль поточного авторизованого користувача",
+                "operationId": "88091df4659e7846199d21cce5c46fe6",
+                "responses": {
+                    "200": {
+                        "description": "Дані поточного користувача"
+                    },
+                    "401": {
+                        "description": "Неавторизований доступ"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/logout": {
             "post": {
                 "tags": [
                     "Auth"
                 ],
                 "summary": "Вихід із системи (відкликання поточного Bearer-токена)",
-                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "operationId": "5660f1ae61b95f0283dfc205d5ffdad5",
                 "responses": {
                     "200": {
                         "description": "Вихід виконано успішно"
@@ -147,7 +169,20 @@
                     "Bookings"
                 ],
                 "summary": "Отримати список бронювань (клієнт бачить лише свої, менеджер/адмін — усі)",
-                "operationId": "bb2415e521a456fb2a8fb651908f5a74",
+                "operationId": "abe16b4407ac35843c388cefa2c29ce1",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Номер сторінки",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "default": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Список бронювань"
@@ -167,7 +202,7 @@
                     "Bookings"
                 ],
                 "summary": "Створити бронювання туру (лише client)",
-                "operationId": "faa6d1ea433167536747148863c2ac46",
+                "operationId": "d829c7450b0d47320904177e4c958366",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -238,7 +273,7 @@
                     "Bookings"
                 ],
                 "summary": "Переглянути деталі бронювання",
-                "operationId": "3707c025d9cad457c0102304039f03db",
+                "operationId": "56186091293a84178c2997ea8af609e2",
                 "parameters": [
                     {
                         "name": "booking",
@@ -275,7 +310,7 @@
                     "Bookings"
                 ],
                 "summary": "Оновити бронювання (заборонено після статусу paid)",
-                "operationId": "b36446472017fb3e8148320423144043",
+                "operationId": "6ea6b0c1adb9c974b1dba6452caebac3",
                 "parameters": [
                     {
                         "name": "booking",
@@ -336,7 +371,7 @@
                     "Bookings"
                 ],
                 "summary": "Видалити бронювання (власник або admin)",
-                "operationId": "0d430784ba6e2b35e7f13f7132b10f6f",
+                "operationId": "49da285f35f310ce2c516b130a669a30",
                 "parameters": [
                     {
                         "name": "booking",
@@ -349,7 +384,7 @@
                     }
                 ],
                 "responses": {
-                    "200": {
+                    "204": {
                         "description": "Бронювання видалено"
                     },
                     "401": {
@@ -375,7 +410,20 @@
                     "Hotels"
                 ],
                 "summary": "Отримати список готелів (admin та manager)",
-                "operationId": "3744210caca39cbcf3f3d65d267423eb",
+                "operationId": "6655467f05252a38b524da2789890987",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Номер сторінки",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "default": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Список готелів"
@@ -398,7 +446,7 @@
                     "Hotels"
                 ],
                 "summary": "Додати новий готель (лише admin)",
-                "operationId": "f3a202f5e999548b64b56a3f821f539c",
+                "operationId": "5b19222c6b2bd08e0238ad568d33a75e",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -469,7 +517,7 @@
                     "Hotels"
                 ],
                 "summary": "Переглянути деталі готелю (admin та manager)",
-                "operationId": "ac51e1efc398a6b283a5f64de4577d0a",
+                "operationId": "b2240fc48e06297951da61a9ddbeb917",
                 "parameters": [
                     {
                         "name": "hotel",
@@ -503,7 +551,7 @@
                     "Hotels"
                 ],
                 "summary": "Оновити готель (лише admin)",
-                "operationId": "d529146e00ea21d6929968a1d216cf5a",
+                "operationId": "f4ffc9e355177a4608fe94bc986c5e50",
                 "parameters": [
                     {
                         "name": "hotel",
@@ -558,7 +606,7 @@
                     "Hotels"
                 ],
                 "summary": "Видалити готель (лише admin)",
-                "operationId": "82dcea8219f9d16291341fe12242f845",
+                "operationId": "eef2bcb9eb8e953ccaabb9f5179dfea6",
                 "parameters": [
                     {
                         "name": "hotel",
@@ -571,7 +619,7 @@
                     }
                 ],
                 "responses": {
-                    "200": {
+                    "204": {
                         "description": "Готель видалено"
                     },
                     "403": {
@@ -594,7 +642,20 @@
                     "PromoCodes"
                 ],
                 "summary": "Отримати список промокодів (лише admin)",
-                "operationId": "b8c719478d5e032d83fc18c13857bfb7",
+                "operationId": "44ead1482907f3dba3b276b407c6042b",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Номер сторінки",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "default": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Список промокодів"
@@ -614,7 +675,7 @@
                     "PromoCodes"
                 ],
                 "summary": "Створити промокод (лише admin)",
-                "operationId": "cddfc31aa82f7a907413b57fcc847bec",
+                "operationId": "4ec96584f818888e74a42827cfc25463",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -674,7 +735,7 @@
                     "PromoCodes"
                 ],
                 "summary": "Переглянути промокод (лише admin)",
-                "operationId": "3bf37285dadf375fb1c35c0d54b54bda",
+                "operationId": "6fc0889d04bc6635dd1548ccc963a187",
                 "parameters": [
                     {
                         "name": "promoCode",
@@ -705,7 +766,7 @@
                     "PromoCodes"
                 ],
                 "summary": "Оновити промокод (лише admin)",
-                "operationId": "f857334d79924a8b304aa768f5bd3e0c",
+                "operationId": "f9edcaf1c2ec030d0b0577b02cd5bdd9",
                 "parameters": [
                     {
                         "name": "promoCode",
@@ -757,7 +818,7 @@
                     "PromoCodes"
                 ],
                 "summary": "Видалити промокод (лише admin)",
-                "operationId": "b158c0715677957aa58cc651b77c47c8",
+                "operationId": "55702a4406243473a151748bfdfb621c",
                 "parameters": [
                     {
                         "name": "promoCode",
@@ -770,7 +831,7 @@
                     }
                 ],
                 "responses": {
-                    "200": {
+                    "204": {
                         "description": "Промокод видалено"
                     },
                     "403": {
@@ -790,7 +851,7 @@
                     "Tours"
                 ],
                 "summary": "Отримати список турів із пагінацією та фільтрацією",
-                "operationId": "54b663b082d3a6799839067b37fd9e0b",
+                "operationId": "6482958da495a2bbb8c3e1238ec8737e",
                 "parameters": [
                     {
                         "name": "country",
@@ -809,6 +870,17 @@
                         "schema": {
                             "type": "number"
                         }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Номер сторінки",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "default": 1
+                        }
                     }
                 ],
                 "responses": {
@@ -822,7 +894,7 @@
                     "Tours"
                 ],
                 "summary": "Створити новий тур (лише admin)",
-                "operationId": "365112b36563b298413aafdc630a6ade",
+                "operationId": "9a705f9362f0c94d1f39da99c08c0ae5",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -904,7 +976,7 @@
                     "Tours"
                 ],
                 "summary": "Отримати детальну інформацію про тур",
-                "operationId": "bfdcbad5fefbeebfe792a902798eede6",
+                "operationId": "b3e2249fce10662519eafb4f4ca68c32",
                 "parameters": [
                     {
                         "name": "tour",
@@ -930,7 +1002,7 @@
                     "Tours"
                 ],
                 "summary": "Оновити існуючий тур (лише admin)",
-                "operationId": "6526e1bcc3dd57b45e8647bd901a5035",
+                "operationId": "7708b05965c4674d0e60066536eed9b4",
                 "parameters": [
                     {
                         "name": "tour",
@@ -988,7 +1060,7 @@
                     "Tours"
                 ],
                 "summary": "Видалити тур (лише admin)",
-                "operationId": "9fa653bed877baf4fd0cfd4e6113d80d",
+                "operationId": "361c919d558aeb65da563d5708403cbd",
                 "parameters": [
                     {
                         "name": "tour",
@@ -1001,7 +1073,7 @@
                     }
                 ],
                 "responses": {
-                    "200": {
+                    "204": {
                         "description": "Тур успішно видалено"
                     },
                     "401": {

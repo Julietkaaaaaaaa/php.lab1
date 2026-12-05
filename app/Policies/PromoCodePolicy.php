@@ -9,28 +9,37 @@ use App\Models\User;
 
 class PromoCodePolicy
 {
+    public function before(User $user, string $ability): ?bool
+    {
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        return null;
+    }
+
     public function viewAny(User $user): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 
     public function view(User $user, PromoCode $promoCode): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 
     public function create(User $user): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 
     public function update(User $user, PromoCode $promoCode): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 
     public function delete(User $user, PromoCode $promoCode): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 }

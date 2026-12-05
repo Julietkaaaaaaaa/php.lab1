@@ -9,6 +9,15 @@ use App\Models\User;
 
 class TourPolicy
 {
+    public function before(?User $user, string $ability): ?bool
+    {
+        if ($user?->role === 'admin') {
+            return true;
+        }
+
+        return null;
+    }
+
     public function viewAny(?User $user): bool
     {
         return true;
@@ -21,16 +30,16 @@ class TourPolicy
 
     public function create(User $user): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 
     public function update(User $user, Tour $tour): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 
     public function delete(User $user, Tour $tour): bool
     {
-        return $user->role === 'admin';
+        return false;
     }
 }

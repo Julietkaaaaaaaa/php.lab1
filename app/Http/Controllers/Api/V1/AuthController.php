@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Client;
@@ -109,6 +109,21 @@ class AuthController extends Controller
         ]);
     }
 
+    #[OA\Get(
+        path: '/user',
+        summary: 'Отримати профіль поточного авторизованого користувача',
+        security: [['bearerAuth' => []]],
+        tags: ['Auth'],
+        responses: [
+            new OA\Response(response: 200, description: 'Дані поточного користувача'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ'),
+        ]
+    )]
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json($request->user());
+    }
+
     #[OA\Post(
         path: '/logout',
         summary: 'Вихід із системи (відкликання поточного Bearer-токена)',
@@ -124,10 +139,5 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Вихід виконано успішно.']);
-    }
-
-    public function user(Request $request): JsonResponse
-    {
-        return response()->json($request->user());
     }
 }

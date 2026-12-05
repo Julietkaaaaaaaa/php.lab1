@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tour\StoreTourRequest;
+use App\Http\Requests\Tour\UpdateTourRequest;
 use App\Http\Resources\TourResource;
 use App\Models\Tour;
+use App\Services\TourService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -14,6 +17,10 @@ use OpenApi\Attributes as OA;
 
 class TourApiController extends Controller
 {
+    public function __construct(
+        private readonly TourService $tourService
+    ) {}
+
     #[OA\Get(
         path: '/tours',
         summary: 'Отримати список турів із пагінацією та фільтрацією',
@@ -21,6 +28,7 @@ class TourApiController extends Controller
         parameters: [
             new OA\Parameter(name: 'country', in: 'query', required: false, description: 'Фільтр за країною', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'max_price', in: 'query', required: false, description: 'Максимальна ціна', schema: new OA\Schema(type: 'number')),
+            new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Номер сторінки', schema: new OA\Schema(type: 'integer', default: 1, example: 1)),
         ],
         responses: [
             new OA\Response(response: 200, description: 'Успішне отримання списку турів'),
@@ -28,13 +36,11 @@ class TourApiController extends Controller
     )]
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Tour::with('hotels');
+        $tours = $this->tourService
+            ->getPaginatedList($request->only(['country', 'max_price']))
+            ->withQueryString();
 
-        $query = Tour::with('hotels')
-            ->filter($request->only(['country', 'max_price']))
-            ->latest('start_date');
-
-        return TourResource::collection($query->latest('start_date')->paginate(10));
+        return TourResource::collection($tours);
     }
 
     #[OA\Post(
@@ -64,33 +70,12 @@ class TourApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації вхідних даних'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(StoreTourRequest $request): JsonResponse
     {
         $this->authorize('create', Tour::class);
+        $tour = $this->tourService->createTour($request->validated());
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'min:3', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'destination_country' => ['required', 'string', 'min:2', 'max:100'],
-            'start_date' => ['required', 'date'],
-            'duration_days' => ['required', 'integer', 'min:1', 'max:60'],
-            'base_price' => ['required', 'numeric', 'min:0'],
-            'hotel_ids' => ['nullable', 'array'],
-            'hotel_ids.*' => ['integer', 'exists:hotels,id'],
-        ]);
-
-        $tour = Tour::create([
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'destination_country' => $validated['destination_country'],
-            'start_date' => $validated['start_date'],
-            'duration_days' => (int) $validated['duration_days'],
-            'base_price' => (float) $validated['base_price'],
-        ]);
-
-        $tour->hotels()->sync($validated['hotel_ids'] ?? []);
-
-        return (new TourResource($tour->load('hotels')))
+        return (new TourResource($tour))
             ->response()
             ->setStatusCode(201);
     }
@@ -136,28 +121,12 @@ class TourApiController extends Controller
             new OA\Response(response: 404, description: 'Тур не знайдено'),
         ]
     )]
-    public function update(Request $request, Tour $tour): TourResource
+    public function update(UpdateTourRequest $request, Tour $tour): TourResource
     {
         $this->authorize('update', $tour);
+        $updatedTour = $this->tourService->updateTour($tour, $request->validated());
 
-        $validated = $request->validate([
-            'title' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'destination_country' => ['sometimes', 'required', 'string', 'min:2', 'max:100'],
-            'start_date' => ['sometimes', 'required', 'date'],
-            'duration_days' => ['sometimes', 'required', 'integer', 'min:1', 'max:60'],
-            'base_price' => ['sometimes', 'required', 'numeric', 'min:0'],
-            'hotel_ids' => ['nullable', 'array'],
-            'hotel_ids.*' => ['integer', 'exists:hotels,id'],
-        ]);
-
-        $tour->update($validated);
-
-        if (array_key_exists('hotel_ids', $validated)) {
-            $tour->hotels()->sync($validated['hotel_ids'] ?? []);
-        }
-
-        return new TourResource($tour->load('hotels'));
+        return new TourResource($updatedTour);
     }
 
     #[OA\Delete(
@@ -169,7 +138,7 @@ class TourApiController extends Controller
             new OA\Parameter(name: 'tour', in: 'path', required: true, description: 'ID туру', schema: new OA\Schema(type: 'integer')),
         ],
         responses: [
-            new OA\Response(response: 200, description: 'Тур успішно видалено'),
+            new OA\Response(response: 204, description: 'Тур успішно видалено'),
             new OA\Response(response: 401, description: 'Неавторизований доступ'),
             new OA\Response(response: 403, description: 'Заборонено політикою доступу'),
             new OA\Response(response: 404, description: 'Тур не знайдено'),
@@ -178,9 +147,8 @@ class TourApiController extends Controller
     public function destroy(Tour $tour): JsonResponse
     {
         $this->authorize('delete', $tour);
+        $this->tourService->deleteTour($tour);
 
-        $tour->delete();
-
-        return response()->json(['message' => 'Тур успішно видалено.']);
+        return response()->json(null, 204);
     }
 }

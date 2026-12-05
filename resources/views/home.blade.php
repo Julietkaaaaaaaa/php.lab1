@@ -8,6 +8,44 @@
         <h2 class="h4 fw-bold mb-0">Доступні тури</h2>
     </div>
 
+    {{-- Форма фільтрації турів --}}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form action="{{ route('home') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="search" class="form-label small text-secondary mb-1">Назва туру</label>
+                    <input type="text" name="search" id="search" class="form-control form-control-sm"
+                           placeholder="Пошук за назвою..." value="{{ request('search') }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="country" class="form-label small text-secondary mb-1">Країна</label>
+                    <input type="text" name="country" id="country" class="form-control form-control-sm"
+                           placeholder="Напр. Італія" value="{{ request('country') }}">
+                </div>
+
+                <div class="col-md-2">
+                    <label for="max_price" class="form-label small text-secondary mb-1">Ціна до (₴)</label>
+                    <input type="number" name="max_price" id="max_price" class="form-control form-control-sm"
+                           min="0" step="100" placeholder="25000" value="{{ request('max_price') }}">
+                </div>
+
+                <div class="col-md-2">
+                    <label for="date_from" class="form-label small text-secondary mb-1">Виїзд від</label>
+                    <input type="date" name="date_from" id="date_from" class="form-control form-control-sm"
+                           value="{{ request('date_from') }}">
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-accent w-100">Знайти</button>
+                    @if (request()->hasAny(['search', 'country', 'max_price', 'date_from']))
+                        <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">Скинути</a>
+                    @endif
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="row g-4">
         @forelse ($featuredTours as $tour)
             <div class="col-md-6 col-lg-4">
@@ -25,13 +63,17 @@
 
                         <div class="mb-3">
                             <div class="small text-secondary mb-1">Готелі:</div>
-                            @forelse ($tour->hotels as $hotel)
-                                <span class="badge bg-dark border border-secondary-subtle text-light me-1 mb-1">
-                                    {{ $hotel->name }} ({{ $hotel->stars }}★)
-                                </span>
-                            @empty
+                            @if ($tour->hotels->isNotEmpty())
+                                <div class="d-flex flex-column align-items-start gap-1">
+                                    @foreach ($tour->hotels as $hotel)
+                                        <span class="badge bg-dark border border-secondary-subtle text-light">
+                                            {{ $hotel->name }} ({{ $hotel->stars }}★)
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @else
                                 <span class="text-secondary small">Обирається на етапі бронювання</span>
-                            @endforelse
+                            @endif
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary-subtle">
@@ -52,12 +94,13 @@
         @empty
             <div class="col-12">
                 <div class="card p-4 text-center text-secondary">
-                    Турів поки немає. Додайте перший тур через меню «Тури».
+                    Турів за вказаними параметрами не знайдено.
                 </div>
             </div>
         @endforelse
+
         <div class="mt-4">
-            {{ $featuredTours->links('pagination::bootstrap-5') }}
+            {{ $featuredTours->withQueryString()->links('pagination::bootstrap-5') }}
         </div>
     </div>
 @endsection

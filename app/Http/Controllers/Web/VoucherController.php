@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
-use App\Jobs\SendBookingVoucherJob;
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Voucher;
 use Illuminate\Http\JsonResponse;
@@ -72,7 +72,6 @@ class VoucherController extends Controller
                 'issued_at' => now(),
             ]
         );
-        SendBookingVoucherJob::dispatch($booking);
 
         if ($request->expectsJson()) {
             return response()->json([

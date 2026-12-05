@@ -9,6 +9,15 @@ use App\Models\User;
 
 class BookingPolicy
 {
+    public function before(User $user, string $ability): ?bool
+    {
+        if ($user->role === 'admin' && ! in_array($ability, ['create', 'update'], true)) {
+            return true;
+        }
+
+        return null;
+    }
+
     public function viewAny(User $user): bool
     {
         return true;
@@ -17,7 +26,7 @@ class BookingPolicy
     public function view(User $user, Booking $booking): bool
     {
         return $user->client?->id === $booking->client_id
-            || in_array($user->role, ['manager', 'admin'], true);
+            || $user->role === 'manager';
     }
 
     public function create(User $user): bool
@@ -37,7 +46,6 @@ class BookingPolicy
 
     public function delete(User $user, Booking $booking): bool
     {
-        return $user->client?->id === $booking->client_id
-            || $user->role === 'admin';
+        return $user->client?->id === $booking->client_id;
     }
 }
